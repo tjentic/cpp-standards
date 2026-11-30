@@ -7,6 +7,8 @@ description: Use when composing C++ behaviour through mixins, CRTP providers or 
 
 Owns how C++ mixins, CRTP behaviour providers and policy-style bases are chosen, named, ordered, organized and tested. A mixin is a general C++ composition pattern, and it doesn't imply domain-driven design or any application architecture. [Domain design](../domain-design/SKILL.md) owns modelling, and [naming](../naming/SKILL.md) owns names in general.
 
+CRTP, the Curiously Recurring Template Pattern, is a class that derives from a base template instantiated with the class itself, so the base can call the derived class's members without virtual functions. In C++23, deducing `this` (`this Self&& self`, [P0847](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0847r7.html)) does the same job without the template parameter on the base, and g++ 16 supports it. The examples below use CRTP, as the source does.
+
 ## Agreed
 
 ### Choosing a mixin

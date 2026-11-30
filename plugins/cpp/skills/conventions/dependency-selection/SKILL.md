@@ -36,13 +36,13 @@ Why: a backport on a modern compiler is only an alias to `std::`, so it is a dep
 
 ### Ranges
 
-- On C++20 or C++23 use `std::ranges` directly: `std::ranges::sort(v)`, `std::ranges::find`, `std::ranges::contains` and views. Don't write `v.begin(), v.end()` wrappers. Source: TJ Agents `cpp:libraries`.
+- On C++20 or later use `std::ranges` directly: `std::ranges::sort(v)`, `std::ranges::find` and views, plus `std::ranges::contains`, which is C++23 only. Don't write `v.begin(), v.end()` wrappers. Source: TJ Agents `cpp:libraries`.
 - On C++14 or C++17, use range-v3 (header-only, `ranges::` and `ranges::views::`), the prototype `std::ranges` came from, when you want the full package. Its cost is big headers and slower compiles. When you want a slim one on C++17, use NanoRange (single header, `nano::`), a C++17 implementation of the C++20 ranges API. Neither is a drop-in alias for `std::ranges`, so use them only on old C++. Don't use Boost.Range in new code, because range-v3 replaces it. Source: TJ Agents `cpp:libraries`.
 - A view is lazy and doesn't own its source. Nothing is computed until you iterate, and if the source container dies the view dangles, like a dangling reference. Source: TJ Agents `cpp:libraries`.
 
 ### Adding a source dependency with CMake
 
-- When CMake owns a source dependency, fetch a pinned release or tag with `FetchContent`, never a floating default branch. Mark its headers `SYSTEM`, and turn off its tests and packaging targets that you don't need. Link its target, as in [toolchain](../toolchain/SKILL.md). Why: a pinned tag gives the same build tomorrow, and `SYSTEM` keeps its warnings out of your build. Source: TJ Agents `cpp:build` and `cpp:libraries`.
+- When CMake owns a source dependency, fetch a pinned release or tag with `FetchContent`, never a floating default branch. Mark its headers `SYSTEM` (the `SYSTEM` option of `FetchContent_Declare` needs CMake 3.25, which the minimum in [toolchain](../toolchain/SKILL.md) covers), and turn off its tests and packaging targets that you don't need. Link its target, as in [toolchain](../toolchain/SKILL.md). Why: a pinned tag gives the same build tomorrow, and `SYSTEM` keeps its warnings out of your build. Source: TJ Agents `cpp:build` and `cpp:libraries`.
 
 ```cmake
 include(FetchContent)

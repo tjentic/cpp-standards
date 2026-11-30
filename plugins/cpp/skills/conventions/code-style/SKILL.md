@@ -33,8 +33,8 @@ std::size_t Archive::entry_count() const {
 
 ### Braces
 
-- Omit braces around a single-statement `if`, `else` or loop body, and put the body on its own indented line. It suits guard clauses best. Keep braces when the body has several statements, wraps across lines or is itself a control structure. If either branch of an `if`/`else` needs braces, give both braces. Why: clarity decides where the braces earn their place. Source: TJ Agents `cpp:style`.
-- `clang-format` keeps a short body on its own line with `AllowShortIfStatementsOnASingleLine: Never` and `AllowShortLoopsOnASingleLine: false`. It doesn't add or remove braces, so review checks them. Source: TJ Agents `cpp:style`, which said clang-format enforces the braces. Tested with clang-format 23, which leaves `if (x) { h(); }` braced.
+- Omit braces around a single-statement `if`, `else` or loop body, and put the body on its own indented line. It suits guard clauses best. Keep braces when the body has several statements, wraps across lines or is itself a control structure. If either branch of an `if`/`else` needs braces, give both braces. The source gives no reason for omitting braces, only that clarity wins where the body is larger. Source: TJ Agents `cpp:style`.
+- `clang-format` keeps a short body on its own line with `AllowShortIfStatementsOnASingleLine: Never` and `AllowShortLoopsOnASingleLine: false`. By default it doesn't add or remove braces, so review checks them. Source: TJ Agents `cpp:style`, which said clang-format enforces the braces. Tested with clang-format 23 and these settings, which leave `if (x) { h(); }` braced.
 
 ### Formatting
 
@@ -54,7 +54,7 @@ SortIncludes: CaseInsensitive
 
 ### Comments
 
-- Document the public API in headers (types, public and protected member functions, free functions) with triple-slash `///` and `@param`, `@return`, `@tparam`, `@throws` and `@note` commands. Lead with a one-line summary, and don't write `@brief`. Why: `///` is the form LLVM and Clang use, it matches C# XML documentation, and it avoids the ` * ` gutter of a `/** … */` block. Source: TJ Agents `cpp:style`.
+- Document the public API in headers (types, public and protected member functions, free functions) with triple-slash `///` and `@param`, `@return`, `@tparam`, `@throws` and `@note` commands. Lead with a one-line summary, and don't write `@brief`. Why: `///` is the form LLVM and Clang use, and it avoids the ` * ` gutter of a `/** … */` block. Source: TJ Agents `cpp:style`.
 - Don't over-document. Omit `@param` and `@return` when the name says it, so a trivial getter gets a one-line summary and nothing more. Spend words on what isn't obvious: preconditions, ownership, error or throw behaviour, units and lifetimes. Source: TJ Agents `cpp:style`.
 - Document a struct's fields with a trailing `///<` when they carry a contract that isn't obvious (ownership, units, sentinels, preconditions). For a small struct whose field names say everything, one `///` summary above bare fields is enough. Mixing is fine: add `///<` only where a field has a contract, and never write one that restates the field's name. Source: TJ Agents `cpp:style`.
 - Don't use Doxygen on private or implementation details. Inside a function body a comment is a terse `//` that says why, not what, and is rare. Why: public API documentation and implementation comments do different jobs. Source: TJ Agents `cpp:style`.

@@ -11,13 +11,13 @@ Owns the compiler, the C++ standard, the debugger, and how CMake models targets,
 
 ### Compiler and debugger
 
-- Build with g++ (GCC) and debug with gdb. A new project targets C++23 with compiler extensions off (`CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_STANDARD_REQUIRED ON`, `CMAKE_CXX_EXTENSIONS OFF`). Use C++20 only for a consumer that needs it. Compile the project to check the toolchain supports what it uses. Why: extensions off keeps the code portable. Source: [TJ Agents `gpp:toolchain`](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/gpp/contract/toolchain/SKILL.md); [TJ Agents `cpp:build`](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/base/contract/build/SKILL.md); [TJ Agents `gpp:scaffold`](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/gpp/utility/scaffold/SKILL.md).
+- Build with g++ (GCC) and debug with gdb. A new project targets C++23 with compiler extensions off (`CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_STANDARD_REQUIRED ON`, `CMAKE_CXX_EXTENSIONS OFF`). Use C++20 only for a consumer that needs it. Compile the project to check the toolchain supports what it uses. The minimum is g++ 16, the version TJ Agents targeted, and CMake 3.28 (`cmake_minimum_required(VERSION 3.28)`, which also covers version 6 presets). The source gives no reason for extensions off. Source: [TJ Agents `gpp:toolchain`](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/gpp/contract/toolchain/SKILL.md); [TJ Agents `cpp:build`](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/base/contract/build/SKILL.md); [TJ Agents `gpp:scaffold`](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/gpp/utility/scaffold/SKILL.md).
 
 ### Targets
 
-- Use CMake as the project model. Put reusable logic in library targets and keep executable targets thin. A consumer links a target, and never compiles another component's source files or repeats its include paths and flags. Why: the target carries what a consumer needs. Source: TJ Agents `cpp:build`.
+- Use CMake as the project model. Put reusable logic in library targets and keep executable targets thin. A consumer links a target, and never compiles another component's source files or repeats its include paths and flags. The source gives no reason. Source: TJ Agents `cpp:build`.
 - Expose public headers with `target_include_directories`, and give a library a namespaced alias such as `project::core` when other targets use it. Source: TJ Agents `cpp:build`.
-- Apply warnings, sanitizers, definitions and options to targets. Don't use directory-wide flags or global include paths. Why: a flag on a target stays with that target. Source: TJ Agents `cpp:build`.
+- Apply warnings, sanitizers, definitions and options to targets. Don't use directory-wide flags or global include paths. The source gives no reason. Source: TJ Agents `cpp:build`.
 - List source files explicitly, with no globbing. Why: a build change then shows in review when a source file is added, instead of a glob changing the target silently. Source: TJ Agents `cpp:build`.
 
 ### Presets
@@ -34,12 +34,19 @@ ctest --preset dev --output-on-failure
 ### Warnings and sanitizers
 
 - Give each project a `<project>_warnings` interface library with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion`, and link it to the project's targets. Make `-Werror` a CMake option that is off by default. Source: [TJ Agents `gpp:scaffold` CMake template](https://github.com/tj-agents/cpp/blob/5b116c470c951760f668825814cef0a5df11d763/.agents/gpp/utility/scripts/templates/CMakeLists.txt.in).
-- Give each project a `<project>_sanitize` interface library that adds `-fsanitize=address,undefined -fno-omit-frame-pointer` when its option is on. The `dev` preset turns the option on. Source: TJ Agents `gpp:scaffold` CMake template.
+- Give each project a `<project>_sanitize` interface library that adds `-fsanitize=address,undefined -fno-omit-frame-pointer` when its option is on, in `target_compile_options`, and `-fsanitize=address,undefined` in `target_link_options`. Linking fails without the link option. The `dev` preset turns the option on. Source: TJ Agents `gpp:scaffold` CMake template.
 
 ```cmake
 add_library(my_tool_warnings INTERFACE)
 target_compile_options(my_tool_warnings INTERFACE
     -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion)
+
+add_library(my_tool_sanitize INTERFACE)
+if(MY_TOOL_SANITIZE)
+    target_compile_options(my_tool_sanitize INTERFACE
+        -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(my_tool_sanitize INTERFACE -fsanitize=address,undefined)
+endif()
 ```
 
 ### Editors
