@@ -1,0 +1,10 @@
+{
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "description": "Apply the selected C++ engineering conventions to implementation and review.",
+  "name": "cpp",
+  "skills": [
+    "./skills/conventions/"
+  ]
+}
