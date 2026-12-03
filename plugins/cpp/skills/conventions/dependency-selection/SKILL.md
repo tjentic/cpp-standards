@@ -31,7 +31,7 @@ Take a missing type from the [`nonstd-lite`](https://github.com/nonstd-lite) fam
 
 ## Ranges
 
-- On C++20 or later, use `std::ranges` directly, including for thin algorithm wrappers: `std::ranges::sort(v)`, `std::ranges::find`, views, and C++23's `std::ranges::contains`.
+- On C++20 or later, call `std::ranges` algorithms instead of writing begin/end wrappers: `std::ranges::sort(v)`, `std::ranges::find`, views, and C++23's `std::ranges::contains`.
 - On C++14 or C++17, use range-v3 (`ranges::`, `ranges::views::`) for the full package at the cost of big headers and slower compiles, or NanoRange (`nano::`) for a slim single-header C++20 ranges API. Neither aliases `std::ranges`. Use range-v3 in place of Boost.Range.
 - Keep a view's source alive while it is used: a view is lazy and doesn't own its source.
 
