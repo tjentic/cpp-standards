@@ -46,9 +46,9 @@ Use a `struct` for data whose fields change independently and a `class` for a ty
 ```cpp
 enum class IdentityError { length, profile, text };
 
-constexpr std::size_t serial_size{16};
-
 struct Identity {
+    static constexpr std::size_t serial_size{16};
+
     std::uint32_t profile;
     char serial[serial_size];
 
@@ -76,10 +76,13 @@ static_assert(std::is_aggregate_v<Identity>);
 
 namespace calendar {
 
+/// Why a window could not be built.
 enum class WindowError { invalid_bounds, outside_day };
 
+/// A half-open span of minutes within one day.
 class TimeWindow {
 public:
+    /// Build a window, or `invalid_bounds` unless `0 <= start_minute < end_minute <= 24 * 60`.
     [[nodiscard]] static std::expected<TimeWindow, WindowError>
     create(int start_minute, int end_minute) noexcept {
         if (start_minute < 0 || start_minute >= end_minute || end_minute > minutes_per_day)
@@ -87,7 +90,9 @@ public:
         return TimeWindow{start_minute, end_minute};
     }
 
+    /// The first minute of the window.
     [[nodiscard]] int start_minute() const noexcept { return start_minute_; }
+    /// The minute after the last one in the window.
     [[nodiscard]] int end_minute() const noexcept { return end_minute_; }
 
     /// Return a shifted copy, or an error when the result leaves the day.
@@ -116,7 +121,7 @@ private:
 }  // namespace calendar
 ```
 
-`TimeWindow` models minutes within one day, not a calendar or time-zone API. `overlaps` is a free function because it needs only the public contract.
+`TimeWindow` models minutes within one day, not a calendar or time-zone API. `overlaps` is a free function across two peer values.
 
 ## Decisions and external effects
 

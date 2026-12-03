@@ -30,7 +30,7 @@ struct IdentityRequest { ... };  // the qualifier separates it from Identity
 ## Namespaces
 
 - Put reusable and shared code in a stable top-level snake_case namespace derived from the owning project or library. Nest a namespace for a cohesive subsystem, a shared contract or a distinct set of responsibilities; a known boundary can be explicit from the start.
-- Don't give every feature or domain noun its own namespace, and don't mirror files, build targets or folders in the namespace tree. `device::protocol::Identity` sits in `protocol` because client and driver share that wire contract, with no `identity` namespace.
+- Give a feature or domain noun a namespace only when it meets the criteria above, and mirror no file, build target or folder in the namespace tree. `device::protocol::Identity` sits in `protocol` because client and driver share that wire contract, with no `identity` namespace.
 - Add a `domain` namespace when an explicit domain layer's types must be told apart from protocol, persistence or presentation representations.
 - Qualify names at public and cross-namespace boundaries. An implementation file may use a narrow using-declaration or namespace alias.
 

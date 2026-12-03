@@ -36,7 +36,7 @@ struct FileDroppable {
 
 class Editor : public FileDroppable<Editor>, public CommandRouter<Editor> {
 public:
-    // The left operand runs first, so a file drop is never offered to the router.
+    /// Offer the event to `FileDroppable` first, then `CommandRouter`: a file drop is never offered to the router.
     [[nodiscard]] bool dispatch(const Event& event) {
         return FileDroppable<Editor>::try_handle(event) ||
                CommandRouter<Editor>::try_handle(event);
@@ -56,7 +56,7 @@ public:
 ## Tests
 
 - Test through the host's public operation, beyond instantiating provider templates, proving that each non-overlapping event reaches its behaviour, an unhandled event falls through to the next provider, overlapping conditions follow the documented first-match rule, reordering changes behaviour only where the contract allows, provider-owned state follows its intended transitions, and callbacks, references, views and resource-owning bases don't outlive their owners. A compile-only assertion proves a composition constraint, not which handler ran.
-- Give each public header with a large template or preprocessor implementation a minimal translation unit that includes only that header and no `.inc` fragment, which isn't a standalone API, compiled with only the public target's usage requirements, to catch missing includes, include-order dependencies and leaked macros.
+- Give each public header with a large template or preprocessor implementation a minimal translation unit that includes only that header, never an `.inc` fragment, compiled with only the public target's usage requirements, to catch missing includes, include-order dependencies and leaked macros.
 
 ```cpp
 #include <acme/event_kind.hpp>
