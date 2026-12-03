@@ -9,16 +9,16 @@ Owns what a C++ project depends on and how a source dependency is added through 
 
 ## Order of choice
 
-1. Use `std::` directly. A new project targets C++23 when its toolchain supports it, so nearly everything is `std::`. Know which version introduced what: `expected` C++23, `span` C++20, `optional` and `variant` C++17.
-2. Use a backport only when the target standard lacks the feature, and drop it once the target standard has the type.
+1. Use `std::` directly, on the standard the [toolchain](../toolchain/SKILL.md) targets; the backport table shows when each type arrived.
+2. Use a backport only when the target standard lacks the feature, and drop it once the target has it.
 3. Write it yourself only when the standard lacks it, no well-known library covers it, and a wrapper clearly cleans up call sites.
 
-- A library that must compile across a range of standards at once uses `nonstd::` everywhere, so one source spans them.
-- Put your own helper in a personal header-only `stdx`-style library, only when the same gap in `std::` recurs across two or three projects, and create it when its first helper exists. On C++20 or later call `std::ranges` directly, since it covers thin algorithm wrappers.
+- Use `nonstd::` everywhere in a library that must compile across a range of standards at once.
+- Put your own helpers in a personal header-only `stdx`-style library only once the same `std::` gap recurs across two or three projects, and create it with its first helper.
 
 ## Backports
 
-Take a missing type from the [`nonstd-lite`](https://github.com/nonstd-lite) family: single headers that alias to `std::` when it exists, so the spelling is the same on every standard.
+Take a missing type from the [`nonstd-lite`](https://github.com/nonstd-lite) family, single headers that alias to `std::` where it exists.
 
 | Need | Library | Spelling | In `std::` since |
 | --- | --- | --- | --- |
@@ -31,13 +31,13 @@ Take a missing type from the [`nonstd-lite`](https://github.com/nonstd-lite) fam
 
 ## Ranges
 
-- On C++20 or later use `std::ranges` directly: `std::ranges::sort(v)`, `std::ranges::find`, views, and C++23's `std::ranges::contains`.
-- On C++14 or C++17 use range-v3 (header-only, `ranges::`, `ranges::views::`) for the full package, at the cost of big headers and slower compiles, or NanoRange (single header, `nano::`) for a slim C++20 ranges API. Neither aliases `std::ranges`, so use them only on old C++. Use range-v3 in place of Boost.Range.
-- A view is lazy and doesn't own its source: nothing is computed until iteration, and it dangles if the source container dies.
+- On C++20 or later, use `std::ranges` directly, including for thin algorithm wrappers: `std::ranges::sort(v)`, `std::ranges::find`, views, and C++23's `std::ranges::contains`.
+- On C++14 or C++17, use range-v3 (`ranges::`, `ranges::views::`) for the full package at the cost of big headers and slower compiles, or NanoRange (`nano::`) for a slim single-header C++20 ranges API. Neither aliases `std::ranges`. Use range-v3 in place of Boost.Range.
+- Keep a view's source alive while it is used: a view is lazy and doesn't own its source.
 
 ## Adding a source dependency with CMake
 
-When CMake owns a source dependency, fetch a pinned release or tag with `FetchContent`, never a floating branch (invariant). Mark its headers `SYSTEM` (the `FetchContent_Declare` option needs CMake 3.25, covered by the minimum in [toolchain](../toolchain/SKILL.md)), turn off its tests and packaging targets, and link its target as in [toolchain](../toolchain/SKILL.md).
+Fetch a CMake-owned source dependency with `FetchContent` at a pinned release tag or commit. Mark its headers `SYSTEM` (CMake 3.25, within the [toolchain](../toolchain/SKILL.md) minimum), turn off its tests and packaging targets, and link its target as the toolchain says.
 
 ```cmake
 include(FetchContent)
@@ -50,8 +50,8 @@ FetchContent_MakeAvailable(expected-lite)
 # target_link_libraries(<target> PRIVATE nonstd::expected-lite)
 ```
 
-For range-v3 the same shape uses `https://github.com/ericniebler/range-v3.git` and links `range-v3::range-v3`.
+For range-v3, use `https://github.com/ericniebler/range-v3.git` and link `range-v3::range-v3`.
 
 ## Check
 
-Check that the target standard doesn't already provide a library or helper, and that a new dependency is pinned to a tag or commit and linked as a target.
+Check that the target standard doesn't already provide a new library or helper, and that a new dependency is pinned to a tag or commit and linked as a target.
