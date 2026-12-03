@@ -9,19 +9,19 @@ Owns the compiler, C++ standard, debugger, and how CMake models targets, presets
 
 ## Compiler and debugger
 
-Build with g++ (GCC) and debug with gdb. A new project targets C++23 with extensions off (`CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_STANDARD_REQUIRED ON`, `CMAKE_CXX_EXTENSIONS OFF`); use C++20 only for a consumer that needs it. The minimum is g++ 16 and `cmake_minimum_required(VERSION 3.28)`, which covers version 6 presets. Compile the project to check the toolchain supports what it uses.
+Build with g++ 16 or later and debug with gdb. Target a new project at C++23 with extensions off (`CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_STANDARD_REQUIRED ON`, `CMAKE_CXX_EXTENSIONS OFF`), and C++20 only for a consumer that needs it. Require `cmake_minimum_required(VERSION 3.28)`, which covers version 6 presets. Compile the project to confirm the toolchain supports what it uses.
 
 ## Targets
 
-- CMake is the project model. Reusable logic goes in library targets and executables stay thin. A consumer links a target to get another component's sources, include paths and flags, and never compiles another component's sources or repeats its include paths and flags.
-- Expose public headers with `target_include_directories`, and give a library used by other targets a namespaced alias such as `project::core`.
-- Apply warnings, sanitizers, definitions and options per target, with flags and include paths set only per target, never directory-wide or global.
-- List source files explicitly, so a new file shows in review.
+- Model the project in CMake: reusable logic in library targets, thin executables. Get another component's sources, include paths and flags by linking its target, without compiling its sources or repeating its include paths and flags.
+- Expose public headers with `target_include_directories`, and give a library other targets use a namespaced alias such as `project::core`.
+- Set warnings, sanitizers, definitions, options, flags and include paths per target, never directory-wide or globally.
+- List source files explicitly.
 
 ## Presets
 
 - Keep configure, build and test presets in `CMakePresets.json`. Build out of source under `build/<preset>/`, export `compile_commands.json`, and keep build output out of Git.
-- A new project has three Ninja presets: `dev` (Debug with AddressSanitizer and UBSan), `release` (optimized) and `gdb` (Debug without sanitizers, for clean stepping).
+- Give a new project three Ninja presets: `dev` (Debug with AddressSanitizer and UBSan), `release` (optimized) and `gdb` (Debug without sanitizers).
 
 ```text
 cmake --preset dev
@@ -31,8 +31,8 @@ ctest --preset dev --output-on-failure
 
 ## Warnings and sanitizers
 
-- Each project has a `<project>_warnings` interface library with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion`, linked to its targets, and `-Werror` as a CMake option off by default.
-- Each project has a `<project>_sanitize` interface library that, when its option is on, adds `-fsanitize=address,undefined -fno-omit-frame-pointer` to `target_compile_options` and `-fsanitize=address,undefined` to `target_link_options`; linking fails without the latter. The `dev` preset turns the option on.
+- Link each target to a `<project>_warnings` interface library, with `-Werror` behind a CMake option that is off by default.
+- Link each target to a `<project>_sanitize` interface library whose option the `dev` preset turns on. It needs the sanitizer flags as link options as well as compile options, or linking fails.
 
 ```cmake
 add_library(my_tool_warnings INTERFACE)
@@ -53,4 +53,4 @@ Point clangd at the `dev` compile database with a `.clangd` file: `CompileFlags:
 
 ## Check
 
-Configure, build and test with the `dev` preset, and with `gdb` when debugging. Check that every flag is on a target, sources are listed, and the C++ standard in `CMakeLists.txt` is the one the code needs.
+Configure, build and test with the `dev` preset (and `gdb` when debugging), and check that every flag is on a target, sources are listed, and the C++ standard in `CMakeLists.txt` is the one the code needs.
