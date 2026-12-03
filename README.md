@@ -31,7 +31,7 @@ flowchart TB
 
 | # | What moves |
 | --- | --- |
-| 1 | The maintainer writes each convention in full in one skill, with its reason and its source |
+| 1 | The maintainer writes each convention in full in one skill, as [`template:writing`](https://github.com/tjentic/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says |
 | 2 | Both manifests list the skill folder, so both clients find every skill |
 | 3 | The marketplace pins the commit a client installs. `cpp` isn't listed there yet |
 | 4 | The agent lists each skill by its description and reads the one for the subject at hand |

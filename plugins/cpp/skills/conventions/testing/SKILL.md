@@ -22,7 +22,7 @@ Keep unit tests free of the real filesystem, processes, network, databases, mess
 
 - Test observable contracts, boundary values, failure results, ownership and state transitions, with small explicit inputs over shared mutable fixtures.
 - Make a regression test fail for the defect before the fix, and have it describe the behaviour, not the incident or ticket number.
-- On a red run, find whether the implementation, the expectation or the tier is wrong, and keep the assertion.
+- On a red run, find whether the implementation, the expectation or the tier is wrong, and change an assertion only when its expectation is wrong.
 - Run the focused preset while iterating, and report a failure with the test's name and output.
 
 ## Check

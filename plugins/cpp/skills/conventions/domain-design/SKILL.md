@@ -47,14 +47,16 @@ Use a `struct` for data whose fields change independently and a `class` for a ty
 enum class IdentityError { length, profile, text };
 
 struct Identity {
+    static constexpr std::size_t serial_size{16};
+
     std::uint32_t profile;
-    char serial[16];
+    char serial[serial_size];
 
     [[nodiscard]] static std::expected<Identity, IdentityError>
     decode(std::span<const std::byte> bytes, std::uint32_t requested_profile) noexcept;
 
 private:
-    static bool valid_text(std::span<const char, 16> text) noexcept;
+    static bool valid_text(std::span<const char, serial_size> text) noexcept;
 };
 
 static_assert(sizeof(Identity) == 20);
@@ -68,6 +70,56 @@ static_assert(std::is_aggregate_v<Identity>);
 
 - Build a value that can fail with a static factory (no heap allocation needed) returning the value or a typed error, behind a private constructor with no public default constructor or later `init` step, so a value is complete or absent. Use an ordinary constructor for infallible construction or under the project's established exception policy.
 - Prefer immutable values where that eases reasoning, allowing controlled mutation when the operation and its measured cost call for it. Keep data members non-`const`, state a moved-from object's valid state, and return views only of data that outlives the call.
+
+```cpp
+#include <expected>
+
+namespace calendar {
+
+/// Why a window could not be built.
+enum class WindowError { invalid_bounds, outside_day };
+
+/// A half-open span of minutes within one day.
+class TimeWindow {
+public:
+    /// Build a window, or `invalid_bounds` unless `0 <= start_minute < end_minute <= 24 * 60`.
+    [[nodiscard]] static std::expected<TimeWindow, WindowError>
+    create(int start_minute, int end_minute) noexcept {
+        if (start_minute < 0 || start_minute >= end_minute || end_minute > minutes_per_day)
+            return std::unexpected{WindowError::invalid_bounds};
+        return TimeWindow{start_minute, end_minute};
+    }
+
+    /// The first minute of the window.
+    [[nodiscard]] int start_minute() const noexcept { return start_minute_; }
+    /// The minute after the last one in the window.
+    [[nodiscard]] int end_minute() const noexcept { return end_minute_; }
+
+    /// Return a shifted copy, or an error when the result leaves the day.
+    [[nodiscard]] std::expected<TimeWindow, WindowError> shifted_by(int minutes) const noexcept {
+        // Compare before adding, so an extreme int can't overflow.
+        if (minutes < -start_minute_ || minutes > minutes_per_day - end_minute_)
+            return std::unexpected{WindowError::outside_day};
+        return TimeWindow{start_minute_ + minutes, end_minute_ + minutes};
+    }
+
+private:
+    static constexpr int minutes_per_day{24 * 60};
+
+    TimeWindow(int start_minute, int end_minute) noexcept
+        : start_minute_{start_minute}, end_minute_{end_minute} {}
+
+    int start_minute_;
+    int end_minute_;
+};
+
+/// Whether two half-open windows share any time. Touching endpoints don't overlap.
+[[nodiscard]] inline bool overlaps(const TimeWindow& left, const TimeWindow& right) noexcept {
+    return left.start_minute() < right.end_minute() && right.start_minute() < left.end_minute();
+}
+
+}  // namespace calendar
+```
 
 ## Decisions and external effects
 
