@@ -12,7 +12,7 @@ CRTP is a class deriving from a base template instantiated with itself, so the b
 ## Choosing a mixin
 
 - Use a mixin only when inheritance expresses mechanical composition of behaviour. Behaviour that needs its own identity, shared mutable state, run-time replacement or a separate lifetime is an ordinary member, a free function or an owning component.
-- Name a provider for the behaviour or role it adds, not the mechanism: `FileDroppable` for a real capability, `ConnectionObserver` or `CommandRouter` for observed events and protocol roles, with no forced suffix.
+- Name a provider for the behaviour or role it adds, not the mechanism: `FileDroppable` for a real capability, `ConnectionObserver` or `CommandRouter` for observed events and protocol roles, each with the suffix that fits.
 - A stateless provider with no hidden invariant is a transparent `struct`; one that owns controlled state or a lifetime rule is a `class`. Inheritance decides neither.
 
 ## Order and routing
@@ -48,10 +48,10 @@ public:
 
 ## Files and macros
 
-- Group headers and sources by the resource, protocol or subsystem that owns the behaviour, such as `include/acme/editor/file_drop.hpp`. Create `mixins/` only for a real public library boundary, with no placeholder types.
+- Group headers and sources by the resource, protocol or subsystem that owns the behaviour, such as `include/acme/editor/file_drop.hpp`. Create `mixins/` when there is a real public library boundary.
 - A public template may include support headers, since its definition must reach consumers. Put implementation-only support under an owner-prefixed `detail/` path such as `<acme/detail/file_drop_dispatch.hpp>`. `detail/` means no supported compatibility contract and isn't access control. Keep paths independent of namespaces.
-- Give every library macro a library-specific prefix, define an implementation macro only around the expansion that needs it, and `#undef` it before the public header ends.
-- Use a repeatable internal include fragment (an `.inc` under `detail/`) only when one declaration list expands in more than one form. It has no include guard, starts with `#error` when its setup macro is missing, and each include gets its own adjacent `#define` and `#undef`. Otherwise prefer a `constexpr` table, a template or a function.
+- Give every library macro a library-specific prefix, define an implementation macro only around the expansion that needs it, and `#undef` it before the public header ends, so no macro leaks from a public header (invariant).
+- Use a repeatable internal include fragment (an `.inc` under `detail/`) only when one declaration list expands in more than one form. It has no include guard, starts with `#error` when its setup macro is missing, and each include gets its own adjacent `#define` and `#undef`. Prefer a `constexpr` table, a template or a function.
 
 ```cpp
 // acme/detail/event_kinds.inc: no include guard, on purpose
@@ -73,7 +73,7 @@ enum class EventKind {
 ## Tests
 
 - Test through the host's public operation, not only by instantiating provider templates. Prove that each non-overlapping event reaches its behaviour, an unhandled event falls through to the next provider, overlapping conditions follow the documented first-match rule, reordering changes behaviour only where the contract allows, provider-owned state follows the intended transitions, and callbacks, references, views and resource-owning bases don't outlive their owners. A compile-only assertion proves a composition constraint, not which handler ran.
-- Give a public header with a large template or preprocessor implementation a minimal translation unit that includes only that header, compiled with only the public target's usage requirements, to find missing includes, include-order dependencies and leaked macros. It never includes an `.inc` fragment.
+- Give a public header with a large template or preprocessor implementation a minimal translation unit that includes only that header, compiled with only the public target's usage requirements, to find missing includes, include-order dependencies and leaked macros. It includes only public headers.
 
 ```cpp
 #include <acme/event_kind.hpp>

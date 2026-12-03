@@ -11,7 +11,7 @@ Owns how C++ identifiers, types and namespaces are named. [Code style](../code-s
 
 - Variables, functions and namespace components are `snake_case`. Types, classes and concepts are `PascalCase`.
 - A private member variable ends in an underscore: `name_`, not `m_name`.
-- A constant has no prefix: `constexpr auto notes_filename = "notes.txt"`, not `k_notes_filename`.
+- A constant has no prefix: `constexpr auto notes_filename = "notes.txt"`, unlike `k_notes_filename`.
 
 ## Type names
 

@@ -10,11 +10,11 @@ Owns what a C++ project depends on and how a source dependency is added through 
 ## Order of choice
 
 1. Use `std::` directly. A new project targets C++23 when its toolchain supports it, so nearly everything is `std::`. Know which version introduced what: `expected` C++23, `span` C++20, `optional` and `variant` C++17.
-2. Use a backport only when the target standard lacks the feature, and never when it has the type.
+2. Use a backport only when the target standard lacks the feature, and drop it once the target standard has the type.
 3. Write it yourself only when the standard lacks it, no well-known library covers it, and a wrapper clearly cleans up call sites.
 
 - A library that must compile across a range of standards at once uses `nonstd::` everywhere, so one source spans them.
-- Put your own helper in a personal header-only `stdx`-style library, only when the same gap in `std::` recurs across two or three projects, and never create it empty in advance. On C++20 or later, write no thin algorithm wrapper, because `std::ranges` covers it.
+- Put your own helper in a personal header-only `stdx`-style library, only when the same gap in `std::` recurs across two or three projects, and create it when its first helper exists. On C++20 or later call `std::ranges` directly, since it covers thin algorithm wrappers.
 
 ## Backports
 
@@ -32,12 +32,12 @@ Take a missing type from the [`nonstd-lite`](https://github.com/nonstd-lite) fam
 ## Ranges
 
 - On C++20 or later use `std::ranges` directly: `std::ranges::sort(v)`, `std::ranges::find`, views, and C++23's `std::ranges::contains`.
-- On C++14 or C++17 use range-v3 (header-only, `ranges::`, `ranges::views::`) for the full package, at the cost of big headers and slower compiles, or NanoRange (single header, `nano::`) for a slim C++20 ranges API. Neither aliases `std::ranges`, so use them only on old C++. Boost.Range is for no new code.
+- On C++14 or C++17 use range-v3 (header-only, `ranges::`, `ranges::views::`) for the full package, at the cost of big headers and slower compiles, or NanoRange (single header, `nano::`) for a slim C++20 ranges API. Neither aliases `std::ranges`, so use them only on old C++. Use range-v3 in place of Boost.Range.
 - A view is lazy and doesn't own its source: nothing is computed until iteration, and it dangles if the source container dies.
 
 ## Adding a source dependency with CMake
 
-When CMake owns a source dependency, fetch a pinned release or tag with `FetchContent`, never a floating branch. Mark its headers `SYSTEM` (the `FetchContent_Declare` option needs CMake 3.25, covered by the minimum in [toolchain](../toolchain/SKILL.md)), turn off its tests and packaging targets, and link its target as in [toolchain](../toolchain/SKILL.md).
+When CMake owns a source dependency, fetch a pinned release or tag with `FetchContent`, never a floating branch (invariant). Mark its headers `SYSTEM` (the `FetchContent_Declare` option needs CMake 3.25, covered by the minimum in [toolchain](../toolchain/SKILL.md)), turn off its tests and packaging targets, and link its target as in [toolchain](../toolchain/SKILL.md).
 
 ```cmake
 include(FetchContent)

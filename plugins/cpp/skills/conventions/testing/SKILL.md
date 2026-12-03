@@ -10,9 +10,9 @@ Owns test frameworks, targets, tiers, what makes a useful case and how tests run
 ## Framework and targets
 
 - Use Catch2 v3 with CTest for a new suite, unless the repository has standardized on another framework.
-- Put behaviour in a library target and link that same target into the app and its tests, with no second copy of production sources in the test executable.
+- Put behaviour in a library target and link that same target into the app and its tests, so the test executable compiles no second copy of production sources (invariant).
 - Register cases with `catch_discover_tests`, so CTest owns discovery.
-- Mirror the production structure under `tests/` and name sources `*_test.cpp`. Keep a test-only helper inside the test target, and add no production API only to expose a private detail.
+- Mirror the production structure under `tests/` and name sources `*_test.cpp`. Keep a test-only helper inside the test target, and test private details through the public API.
 
 ## Tiers
 

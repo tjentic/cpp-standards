@@ -13,14 +13,14 @@ Build with g++ (GCC) and debug with gdb. A new project targets C++23 with extens
 
 ## Targets
 
-- CMake is the project model. Reusable logic goes in library targets and executables stay thin. A consumer links a target, never compiling another component's sources or repeating its include paths and flags.
+- CMake is the project model. Reusable logic goes in library targets and executables stay thin. A consumer links a target to get another component's sources, include paths and flags.
 - Expose public headers with `target_include_directories`, and give a library used by other targets a namespaced alias such as `project::core`.
-- Apply warnings, sanitizers, definitions and options per target, with no directory-wide flags or global include paths.
-- List source files explicitly, with no globbing, so a new file shows in review.
+- Apply warnings, sanitizers, definitions and options per target.
+- List source files explicitly, so a new file shows in review.
 
 ## Presets
 
-- Keep configure, build and test presets in `CMakePresets.json`. Build out of source under `build/<preset>/`, export `compile_commands.json`, and commit no build output.
+- Keep configure, build and test presets in `CMakePresets.json`. Build out of source under `build/<preset>/`, export `compile_commands.json`, and keep build output out of Git.
 - A new project has three Ninja presets: `dev` (Debug with AddressSanitizer and UBSan), `release` (optimized) and `gdb` (Debug without sanitizers, for clean stepping).
 
 ```text

@@ -20,18 +20,18 @@ tests/<name>/                       Catch2 cases for <name>, mirroring libs/<nam
 ```
 
 - The root `CMakeLists.txt` adds every `libs/*`, `app` and `tests` directory with `add_subdirectory`; none is built on its own.
-- `app/` links libraries and owns the command line and entry point, with no reusable logic.
+- `app/` links libraries and owns the command line and entry point, and puts reusable logic in libraries.
 - A repository that is one library with no app keeps `include/<name>/`, `src/`, `tests/` and the root `CMakeLists.txt` at the root, and moves the library to `libs/<name>/` when a second library or an app arrives.
 
 ## Public headers
 
 - Keep an owner prefix under a public include root even when it is the only child: `include/<library>/...`, so consumers write `<device/protocol/identity.hpp>`. Private headers beside implementation files need no prefix.
 - Add a further folder such as `protocol/` only when it names a real contract or subsystem. A directory doesn't require a namespace.
-- Name a header and its source for the concept they own: `identity.hpp`, `identity.cpp`. Keep a type's declarations and out-of-line members together, with no generic `validation` or `errors` module.
+- Name a header and its source for the concept they own: `identity.hpp`, `identity.cpp`. Keep a type's declarations and out-of-line members together, in the module of the concept that owns them.
 
 ## Third-party code
 
-Keep third-party source in a package cache, a `FetchContent` build directory, or `third_party/` when vendored on purpose, outside the product's public include root. Link its targets so they bring their own include paths and requirements, and write no cache or build path in an `#include`.
+Keep third-party source in a package cache, a `FetchContent` build directory, or `third_party/` when vendored on purpose, outside the product's public include root (invariant). Link its targets so they bring their own include paths and requirements, and write `#include` paths relative to the include roots.
 
 ## Products and models
 
@@ -40,7 +40,7 @@ Keep third-party source in a package cache, a `FetchContent` build directory, or
 
 ## Adding code
 
-- Put new logic in the product and module that own the responsibility. Add `libs/<name>/` when it makes a cohesive API, controls dependencies, allows independent tests or serves several consumers; one consumer is enough when the boundary is useful. Create no empty library directories ahead of need.
+- Put new logic in the product and module that own the responsibility. Add `libs/<name>/` when it makes a cohesive API, controls dependencies, allows independent tests or serves several consumers; one consumer is enough when the boundary is useful. Create a library directory when its first code arrives.
 - Give a new library a matching `tests/<new-name>/` in the same product, registered as its own target in that product's `tests/CMakeLists.txt`.
 - This layout is the default for new work. An existing project keeps its current layout unless the task needs an architectural change.
 

@@ -10,9 +10,9 @@ Owns the result type, the error type, `noexcept` and where a failure is logged. 
 - Follow the repository's established error policy first.
 - In C++23, return `std::expected<T, E>` from an operation that yields a result or a meaningful error, and `std::expected<void, E>` from a fallible check. Check the result before reading the value.
 - Use an enum for a closed set of failures, and a small structured error when callers need context. Give the enum no `none` member, because `std::expected` carries success.
-- Keep recoverable errors distinguishable: no flattening into a `bool`, a string or an assertion.
+- Keep recoverable errors distinguishable with an enum or structured error.
 - Log or report a failure once, at the boundary.
-- `std::expected` doesn't make an operation non-throwing. Mark a function `noexcept` only when that is justified.
+- Mark a function `noexcept` only when it cannot throw, since `std::expected` doesn't make an operation non-throwing.
 - A public header that exposes `std::expected` needs C++23, and its target passes that on: `target_compile_features(<target> PUBLIC cxx_std_23)`.
 
 ```cpp

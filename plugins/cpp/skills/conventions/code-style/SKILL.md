@@ -54,8 +54,8 @@ SortIncludes: CaseInsensitive
 
 - Document the public API in headers (types, public and protected members, free functions) with `///` and `@param`, `@return`, `@tparam`, `@throws`, `@note`. Lead with a one-line summary and no `@brief`.
 - Omit `@param` and `@return` when the name says it: a trivial getter gets a one-line summary. Spend words on preconditions, ownership, error or throw behaviour, units and lifetimes.
-- Document struct fields with a trailing `///<` only where a field carries a contract (ownership, units, sentinels, preconditions) that its name doesn't restate. A small struct with self-explanatory fields needs one `///` summary.
-- Private and implementation details get no Doxygen. A comment inside a function body is a rare, terse `//` saying why, not what.
+- Document struct fields with a trailing `///<` only where a field carries a contract (ownership, units, sentinels, preconditions) that its name doesn't restate. A small struct with self-explanatory fields gets one `///` summary.
+- Document only the public API with Doxygen. A comment inside a function body is a rare, terse `//` saying why, not what.
 
 ```cpp
 struct Buffer {

@@ -9,7 +9,7 @@ Owns which shape a type takes, which type owns an operation, where validation an
 
 ## Starting point
 
-Start from the problem's own vocabulary and real rules. A protocol utility may need only records and functions; add no domain layer, service class or hierarchy because this skill loaded.
+Start from the problem's own vocabulary and real rules. A protocol utility may need only records and functions; add a domain layer, service class or hierarchy only when the problem calls for one.
 
 ## Choosing a shape
 
@@ -24,19 +24,19 @@ Start from the problem's own vocabulary and real rules. A protocol utility may n
 
 - A passive record may hold invalid input; validation decides whether to accept it and doesn't make it a validated value. A value with an invariant stays valid through construction, assignment, moves and every public operation.
 - Use Domain-Driven Design (DDD) vocabulary as modelling roles only: an entity has a continuing identity, a value is defined by its attributes, an aggregate is a consistency boundary, a domain service is an operation that fits neither. None requires a base class, suffix, folder or registration. Use an aggregate only when several pieces of state obey one rule at one update boundary.
-- Define equality from what it means: an entity is equal by identifier, a value by its attributes. Don't default an entity's equality over all fields without deciding which question it answers.
+- Define equality from what it means: an entity is equal by identifier, a value by its attributes. Decide which question an entity's equality answers before defaulting it over all fields.
 
 ## Where an operation lives
 
 - Keep a concept's data and cohesive behaviour (creation, decoding, validation, queries, transformations, permitted state changes) on the type that owns it: an instance method for an existing object, a static member for an operation with no receiver. Choose the owner from the concept and its contract, not from whether the function stores state or needs private access. Keep supporting details private.
-- Use an associated free function for an independent algorithm, an operation across peer types, an adapter whose dependencies aren't part of the type's contract, or an operation with no natural owner, with no empty service class, unrelated responsibilities or inheritance added to group operations. A stateless DDD service is an associated free function.
+- Use an associated free function for an independent algorithm, an operation across peer types, an adapter whose dependencies aren't part of the type's contract, or an operation with no natural owner; a type keeps one cohesive responsibility, and operations are grouped by namespace. A stateless DDD service is an associated free function.
 - Prefer `IdentityRequest::validate(request)` for a stateless check that belongs to one record. The record is still an explicit argument, `static` doesn't promise purity, and a `const` member can check its receiver too.
 
 ## Validation and decoding
 
-- Give a type one owner for its rules and error vocabulary, with errors declared beside it. When a representation is part of the type's contract, give the type a static entry point such as `Identity::decode(bytes, profile)` or `parse(text)`; defined in `identity.cpp`, it is still a member and needs no decoder class. A dedicated error header suits a component with enough shared vocabulary; a generic `validation.hpp` or `errors.hpp` owns no unrelated rules.
+- Give a type one owner for its rules and error vocabulary, with errors declared beside it. When a representation is part of the type's contract, give the type a static entry point such as `Identity::decode(bytes, profile)` or `parse(text)`; defined in `identity.cpp`, it is still a member and needs no decoder class. A dedicated error header suits a component with enough shared vocabulary; each rule lives with its owning type, not in a generic `validation.hpp` or `errors.hpp`.
 - Check untrusted input where it enters: length and framing before copying or converting, content before returning success. The returned value owns its data, unless the API promises a view and documents the source's lifetime.
-- Keep checks only one operation uses private: a local helper or a private static member defined in the owning `.cpp`. Expose `validate(record)` only when callers must check records they already hold, and add no second public operation just to split a decoder. Public data plus private functions is valid for a passive struct (a deliberate departure from Core Guidelines C.8). Test a private rule through the public operation.
+- Keep checks only one operation uses private: a local helper or a private static member defined in the owning `.cpp`. Expose `validate(record)` only when callers must check records they already hold, and keep a decoder as one public operation. Public data plus private functions is valid for a passive struct (a deliberate departure from Core Guidelines C.8). Test a private rule through the public operation.
 - An adapter for an external representation, or an operation across several types, is its own component that delegates to the owner's rules. Device discovery, resource acquisition and I/O stay with the device boundary.
 
 ## Binary records
@@ -119,8 +119,8 @@ static_assert(std::is_aggregate_v<Identity>);
 
 ## Values and factories
 
-- Build a value that can fail with a static factory returning the value or a typed error, with no public default constructor and no later `init` step. An ordinary constructor suits infallible construction or the project's established exception policy. Require no heap allocation or factory class.
-- Value semantics don't require an immutable interface. Prefer immutable values when that eases reasoning, and allow controlled mutation when the operation and its measured cost call for it. Use no `const` data members to imitate immutability, since they disable assignment and useful moves. State the valid state of a moved-from object, and never return a view into a destroyed temporary.
+- Build a value that can fail with a static factory returning the value or a typed error, with private construction so a value is complete or absent. An ordinary constructor suits infallible construction or the project's established exception policy. A factory is a static function and needs no heap allocation.
+- Value semantics don't require an immutable interface. Prefer immutable values when that eases reasoning, and allow controlled mutation when the operation and its measured cost call for it. Keep data members non-`const`, since `const` members disable assignment and useful moves. State the valid state of a moved-from object, and return views only of data that outlives the call.
 
 ```cpp
 #include <expected>
@@ -180,7 +180,7 @@ The `TimeWindow` above models minutes within one day and is not a calendar or ti
 
 - Make a core calculation depend on explicit values. Read the clock, configuration and external data at the boundary, pass the facts in, and let the core return a decision or proposed transition that the boundary applies (F.8).
 - Keep mutable state and I/O in coarse boundary components. An `AppointmentStore` owns a connection and offers `load` and `save`, while `calendar::overlaps` needs no connection; the application loads a snapshot, computes the decision and saves it. Keep atomicity and version checks at the persistence boundary, because a pure calculation doesn't stop concurrent bookings racing.
-- Keep boundaries as coarse as real ownership: no service class per function, generic manager for unrelated resources, or interface for one trivial operation. Use a class when a resource's lifetime, an invariant or a real polymorphic contract calls for one.
+- Keep boundaries as coarse as real ownership: one class per resource, invariant or real polymorphic contract.
 
 ## Check
 
