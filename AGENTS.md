@@ -2,7 +2,7 @@
 
 Read [README.md](README.md). Write each convention in full in the skill that
 applies it, `plugins/cpp/skills/conventions/<name>/SKILL.md`, opening with `Owns …`
-and ending with a `Check` section. Give each rule its reason and its source. A
+and ending with a `Check` section. Write each rule as [template:writing](https://github.com/tjentic/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says. A
 procedure that needs judgement goes in `skills/tasks/<name>/` beside it. The `cpp`
 plugin lives under `plugins/`, and both of its manifests list its skill folders.
 Use the shared `dev:adopting-conventions` task for changes to a shared rule.
