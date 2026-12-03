@@ -13,7 +13,7 @@ CRTP is a class deriving from a base template instantiated with itself, so the b
 
 - Use a mixin only when inheritance expresses mechanical composition of behaviour. Behaviour that needs its own identity, shared mutable state, run-time replacement or a separate lifetime is an ordinary member, a free function or an owning component.
 - Name a provider for the behaviour or role it adds, not the mechanism: `FileDroppable` for a real capability, `ConnectionObserver` or `CommandRouter` for observed events and protocol roles, each with the suffix that fits.
-- A stateless provider with no hidden invariant is a transparent `struct`; one that owns controlled state or a lifetime rule is a `class`. Inheritance decides neither.
+- A stateless provider with no hidden invariant is a transparent `struct`, even as a base; one that owns controlled state or a lifetime rule is a `class`. Inheritance decides neither, and state stays private when it exists rather than being exposed to look stateless.
 
 ## Order and routing
 
@@ -48,7 +48,7 @@ public:
 
 ## Files and macros
 
-- Group headers and sources by the resource, protocol or subsystem that owns the behaviour, such as `include/acme/editor/file_drop.hpp`. Create `mixins/` when there is a real public library boundary.
+- Group headers and sources by the resource, protocol or subsystem that owns the behaviour, such as `include/acme/editor/file_drop.hpp`. Create `mixins/` when there is a real public library boundary, holding real types only.
 - A public template may include support headers, since its definition must reach consumers. Put implementation-only support under an owner-prefixed `detail/` path such as `<acme/detail/file_drop_dispatch.hpp>`. `detail/` means no supported compatibility contract and isn't access control. Keep paths independent of namespaces.
 - Give every library macro a library-specific prefix, define an implementation macro only around the expansion that needs it, and `#undef` it before the public header ends, so no macro leaks from a public header (invariant).
 - Use a repeatable internal include fragment (an `.inc` under `detail/`) only when one declaration list expands in more than one form. It has no include guard, starts with `#error` when its setup macro is missing, and each include gets its own adjacent `#define` and `#undef`. Prefer a `constexpr` table, a template or a function.

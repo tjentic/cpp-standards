@@ -119,7 +119,7 @@ static_assert(std::is_aggregate_v<Identity>);
 
 ## Values and factories
 
-- Build a value that can fail with a static factory returning the value or a typed error, with private construction so a value is complete or absent. An ordinary constructor suits infallible construction or the project's established exception policy. A factory is a static function and needs no heap allocation.
+- Build a value that can fail with a static factory returning the value or a typed error, with private construction, no public default constructor and no later `init` step, so a value is complete or absent. An ordinary constructor suits infallible construction or the project's established exception policy. A factory is a static function and needs no heap allocation.
 - Value semantics don't require an immutable interface. Prefer immutable values when that eases reasoning, and allow controlled mutation when the operation and its measured cost call for it. Keep data members non-`const`, since `const` members disable assignment and useful moves. State the valid state of a moved-from object, and return views only of data that outlives the call.
 
 ```cpp
@@ -181,6 +181,8 @@ The `TimeWindow` above models minutes within one day and is not a calendar or ti
 - Make a core calculation depend on explicit values. Read the clock, configuration and external data at the boundary, pass the facts in, and let the core return a decision or proposed transition that the boundary applies (F.8).
 - Keep mutable state and I/O in coarse boundary components. An `AppointmentStore` owns a connection and offers `load` and `save`, while `calendar::overlaps` needs no connection; the application loads a snapshot, computes the decision and saves it. Keep atomicity and version checks at the persistence boundary, because a pure calculation doesn't stop concurrent bookings racing.
 - Keep boundaries as coarse as real ownership: one class per resource, invariant or real polymorphic contract.
+
+PascalCase types, snake_case functions, `create` as the default factory name, the optional `with_x`, static validation owned by the type, and a project namespace with meaningful nested boundaries are house choices, not required by DDD or C++.
 
 ## Check
 

@@ -13,9 +13,9 @@ Build with g++ (GCC) and debug with gdb. A new project targets C++23 with extens
 
 ## Targets
 
-- CMake is the project model. Reusable logic goes in library targets and executables stay thin. A consumer links a target to get another component's sources, include paths and flags.
+- CMake is the project model. Reusable logic goes in library targets and executables stay thin. A consumer links a target to get another component's sources, include paths and flags, and never compiles another component's sources or repeats its include paths and flags.
 - Expose public headers with `target_include_directories`, and give a library used by other targets a namespaced alias such as `project::core`.
-- Apply warnings, sanitizers, definitions and options per target.
+- Apply warnings, sanitizers, definitions and options per target, with flags and include paths set only per target, never directory-wide or global.
 - List source files explicitly, so a new file shows in review.
 
 ## Presets
