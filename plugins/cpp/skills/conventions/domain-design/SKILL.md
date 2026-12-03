@@ -121,8 +121,6 @@ private:
 }  // namespace calendar
 ```
 
-`TimeWindow` models minutes within one day, not a calendar or time-zone API. `overlaps` is a free function across two peer values.
-
 ## Decisions and external effects
 
 - Read the clock, configuration and external data at the boundary and pass the facts in, so a core calculation depends only on explicit values and returns a decision or proposed transition for the boundary to apply.

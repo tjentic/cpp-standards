@@ -23,8 +23,10 @@ On C++23, deducing `this` ([P0847](https://www.open-std.org/jtc1/sc22/wg21/docs/
 - Prefer an explicit host operation when providers interact, and put behaviours that share a state machine or lifetime invariant in one owning component.
 
 ```cpp
+/// Handles file-drop events for a host that provides `on_file_drop`.
 template <class Host>
 struct FileDroppable {
+    /// Handle a file drop and return true, or return false for any other event.
     [[nodiscard]] bool try_handle(const Event& event) {
         const auto* drop{std::get_if<FileDrop>(&event)};
         if (drop == nullptr)
@@ -34,6 +36,7 @@ struct FileDroppable {
     }
 };
 
+/// An editor that routes events through its mixins.
 class Editor : public FileDroppable<Editor>, public CommandRouter<Editor> {
 public:
     /// Offer the event to `FileDroppable` first, then `CommandRouter`: a file drop is never offered to the router.
@@ -41,7 +44,9 @@ public:
         return FileDroppable<Editor>::try_handle(event) ||
                CommandRouter<Editor>::try_handle(event);
     }
+    /// Open the dropped file.
     void on_file_drop(std::string_view path);
+    /// Run the named command.
     void on_command(std::string_view name);
 };
 ```
@@ -56,7 +61,7 @@ public:
 ## Tests
 
 - Test through the host's public operation, beyond instantiating provider templates, proving that each non-overlapping event reaches its behaviour, an unhandled event falls through to the next provider, overlapping conditions follow the documented first-match rule, reordering changes behaviour only where the contract allows, provider-owned state follows its intended transitions, and callbacks, references, views and resource-owning bases don't outlive their owners. A compile-only assertion proves a composition constraint, not which handler ran.
-- Give each public header with a large template or preprocessor implementation a minimal translation unit that includes only that header, never an `.inc` fragment, compiled with only the public target's usage requirements, to catch missing includes, include-order dependencies and leaked macros.
+- Give each public header with a large template or preprocessor implementation a minimal translation unit that includes only that header, compiled with only the public target's usage requirements, to catch missing includes, include-order dependencies and leaked macros. Reach an `.inc` fragment only through the public header that expands it.
 
 ```cpp
 #include <acme/event_kind.hpp>
