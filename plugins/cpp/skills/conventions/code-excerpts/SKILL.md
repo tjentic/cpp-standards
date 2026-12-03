@@ -5,6 +5,8 @@ description: Use when quoting C++ source in a review, an explanation or another 
 
 # C++ code excerpts
 
+Owns how C++ is quoted in an explanation.
+
 Quote each file in its own top-level `cpp` block, at the top level of the answer rather than inside a list item, under a line naming the file and starting line. Copy the code verbatim, and replace includes, header guards, namespace wrappers and other lines the point doesn't need with `...`.
 
 `src/widget/widget.cpp:12`
