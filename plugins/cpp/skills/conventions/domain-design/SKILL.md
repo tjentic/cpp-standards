@@ -76,13 +76,11 @@ static_assert(std::is_aggregate_v<Identity>);
 
 namespace calendar {
 
-/// Why a window could not be built.
 enum class WindowError { invalid_bounds, outside_day };
 
 /// A half-open span of minutes within one day.
 class TimeWindow {
 public:
-    /// Build a window, or `invalid_bounds` unless `0 <= start_minute < end_minute <= 24 * 60`.
     [[nodiscard]] static std::expected<TimeWindow, WindowError>
     create(int start_minute, int end_minute) noexcept {
         if (start_minute < 0 || start_minute >= end_minute || end_minute > minutes_per_day)
@@ -90,12 +88,6 @@ public:
         return TimeWindow{start_minute, end_minute};
     }
 
-    /// The first minute of the window.
-    [[nodiscard]] int start_minute() const noexcept { return start_minute_; }
-    /// The minute after the last one in the window.
-    [[nodiscard]] int end_minute() const noexcept { return end_minute_; }
-
-    /// Return a shifted copy, or an error when the result leaves the day.
     [[nodiscard]] std::expected<TimeWindow, WindowError> shifted_by(int minutes) const noexcept {
         // Compare before adding, so an extreme int can't overflow.
         if (minutes < -start_minute_ || minutes > minutes_per_day - end_minute_)
@@ -109,13 +101,15 @@ private:
     TimeWindow(int start_minute, int end_minute) noexcept
         : start_minute_{start_minute}, end_minute_{end_minute} {}
 
+    friend bool overlaps(const TimeWindow& left, const TimeWindow& right) noexcept;
+
     int start_minute_;
     int end_minute_;
 };
 
-/// Whether two half-open windows share any time. Touching endpoints don't overlap.
+/// Touching endpoints don't overlap.
 [[nodiscard]] inline bool overlaps(const TimeWindow& left, const TimeWindow& right) noexcept {
-    return left.start_minute() < right.end_minute() && right.start_minute() < left.end_minute();
+    return left.start_minute_ < right.end_minute_ && right.start_minute_ < left.end_minute_;
 }
 
 }  // namespace calendar
