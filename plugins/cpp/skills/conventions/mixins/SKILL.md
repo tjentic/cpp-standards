@@ -43,6 +43,8 @@ private:
 /// An editor that routes events through its mixins.
 class Editor : public FileDroppable<Editor>, public CommandRouter<Editor> {
 public:
+    Editor() = default;
+
     /// Offer the event to `FileDroppable` first, then `CommandRouter`: a file drop is never
     /// offered to the router.
     [[nodiscard]] bool dispatch(const Event& event) {
