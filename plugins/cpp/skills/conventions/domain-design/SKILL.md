@@ -76,6 +76,7 @@ static_assert(std::is_aggregate_v<Identity>);
 
 namespace calendar {
 
+/// Why a window could not be built.
 enum class WindowError { invalid_bounds, outside_day };
 
 /// A half-open span of minutes within one day.
@@ -89,9 +90,12 @@ public:
         return TimeWindow{start_minute, end_minute};
     }
 
+    /// The first minute of the window.
     [[nodiscard]] int start_minute() const noexcept { return start_minute_; }
+    /// The minute after the last one in the window.
     [[nodiscard]] int end_minute() const noexcept { return end_minute_; }
 
+    /// Return a shifted copy, or an error when the result leaves the day.
     [[nodiscard]] std::expected<TimeWindow, WindowError> shifted_by(int minutes) const noexcept {
         // Compare before adding, so an extreme int can't overflow.
         if (minutes < -start_minute_ || minutes > minutes_per_day - end_minute_)

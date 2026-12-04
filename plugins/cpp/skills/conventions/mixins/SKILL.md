@@ -13,6 +13,7 @@ On C++23, deducing `this` ([P0847](https://www.open-std.org/jtc1/sc22/wg21/docs/
 
 - Use a mixin only when inheritance expresses mechanical composition of behaviour, as a pattern rather than an application architecture. Make behaviour that needs its own identity, shared mutable state, run-time replacement or a separate lifetime an ordinary member, a free function or an owning component.
 - Name a provider for the behaviour or role it adds, not the mechanism: `FileDroppable` for a capability, `ConnectionObserver` or `CommandRouter` for observed events and protocol roles.
+- Give a CRTP base a private defaulted constructor and `friend Host;`, and give the host a public defaulted constructor, so only the host constructs the base and `Host{}` still compiles.
 - Make a stateless provider with no hidden invariant a transparent `struct`, even as a base, and one that owns controlled state or a lifetime rule a `class` that keeps that state private.
 
 ## Order and routing
@@ -43,6 +44,7 @@ private:
 /// An editor that routes events through its mixins.
 class Editor : public FileDroppable<Editor>, public CommandRouter<Editor> {
 public:
+    /// Construct an editor; declared so `Editor{}` can reach the mixins' private constructors.
     Editor() = default;
 
     /// Offer the event to `FileDroppable` first, then `CommandRouter`: a file drop is never
