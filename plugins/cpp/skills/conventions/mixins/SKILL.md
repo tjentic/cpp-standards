@@ -34,12 +34,20 @@ struct FileDroppable {
         static_cast<Host&>(*this).on_file_drop(drop->path);
         return true;
     }
+
+private:
+    FileDroppable() = default;
+    friend Host;
 };
 
 /// An editor that routes events through its mixins.
 class Editor : public FileDroppable<Editor>, public CommandRouter<Editor> {
 public:
-    /// Offer the event to `FileDroppable` first, then `CommandRouter`: a file drop is never offered to the router.
+    /// Construct an editor; declared so `Editor{}` can reach the mixins' private constructors.
+    Editor() = default;
+
+    /// Offer the event to `FileDroppable` first, then `CommandRouter`: a file drop is never
+    /// offered to the router.
     [[nodiscard]] bool dispatch(const Event& event) {
         return FileDroppable<Editor>::try_handle(event) ||
                CommandRouter<Editor>::try_handle(event);
