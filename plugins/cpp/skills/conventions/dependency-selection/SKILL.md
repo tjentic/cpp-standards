@@ -1,6 +1,6 @@
 ---
 name: dependency-selection
-description: Use when deciding whether a C++ project needs a library or a backport, which one, how to add it with CMake FetchContent, or whether to write a helper yourself.
+description: Use when choosing, adding, removing or reviewing a C++ library or backport, writing FetchContent in CMake, or deciding whether to write a helper yourself instead.
 ---
 
 # C++ dependency selection

@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: Use when writing or reviewing C++ formatting, initialization, braces, constants, integer types, documentation comments, implementation comments or clang-tidy findings.
+description: "Use when writing, editing or reviewing any C++ code: formatting, initialization, braces, constants, integer types, comments or clang-tidy findings."
 ---
 
 # C++ code style
