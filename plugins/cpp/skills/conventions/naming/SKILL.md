@@ -1,6 +1,6 @@
 ---
 name: naming
-description: Use when naming or renaming a C++ type, concept, function, variable, member, constant or namespace.
+description: Use when naming or renaming any C++ type, concept, function, variable, member, constant or namespace, including while writing new code.
 ---
 
 # C++ naming

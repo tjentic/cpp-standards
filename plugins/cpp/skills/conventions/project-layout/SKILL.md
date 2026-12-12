@@ -1,6 +1,6 @@
 ---
 name: project-layout
-description: Use when creating a C++ project, adding a library or executable, placing a header or source file, or deciding where third-party code lives.
+description: Use when creating a C++ project, adding a library or executable target, adding or placing a header or source file, or placing third-party code.
 ---
 
 # C++ project layout

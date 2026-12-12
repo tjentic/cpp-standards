@@ -1,6 +1,6 @@
 ---
 name: domain-design
-description: Use when choosing how to model C++ data and behaviour, including records, values, entities, where an operation lives, validation and decoding, binary layouts or the boundary between decisions and external effects.
+description: Use when writing, changing or reviewing any C++ class, struct, function or member function, to decide a type's shape, which type owns an operation, validation, decoding or binary layout.
 ---
 
 # C++ domain design
