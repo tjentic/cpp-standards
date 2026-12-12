@@ -1,6 +1,6 @@
 ---
 name: mixins
-description: Use when writing or reviewing C++ mixins, CRTP providers or policy base classes, including their names, order, macros, files and tests.
+description: Use when choosing, composing, writing, changing or reviewing C++ mixins, CRTP providers or policy base classes, including their names, order, macros, files and tests.
 ---
 
 # C++ mixins
