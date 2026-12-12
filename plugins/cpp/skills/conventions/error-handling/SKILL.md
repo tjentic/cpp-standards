@@ -1,6 +1,6 @@
 ---
 name: error-handling
-description: "Use when writing C++ that can fail: returning std::expected, an error enum or a structured error, declaring noexcept, or deciding where a failure is logged."
+description: "Use when writing, changing or reviewing C++ that can fail or handles a failure: std::expected, an error enum or structured error, noexcept, or where a failure is logged."
 ---
 
 # C++ error handling

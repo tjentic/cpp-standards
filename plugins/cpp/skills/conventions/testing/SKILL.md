@@ -1,6 +1,6 @@
 ---
 name: testing
-description: "Use when writing, laying out or running C++ tests: Catch2 cases, CTest registration, test targets, tiers or regression tests."
+description: "Use when writing, reviewing, laying out or running C++ tests: Catch2 cases, CTest registration, test targets, tiers or regression tests."
 ---
 
 # C++ testing

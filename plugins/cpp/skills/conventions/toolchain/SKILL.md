@@ -1,6 +1,6 @@
 ---
 name: toolchain
-description: Use when editing CMakeLists.txt or CMakePresets.json, or changing the compiler, C++ standard, warnings, sanitizers, debugger or editor setup, or the build and test gate.
+description: Use when editing or reviewing a C++ project's CMakeLists.txt or CMakePresets.json, or changing its compiler, C++ standard, warnings, sanitizers, debugger, editor setup or build and test gate.
 ---
 
 # C++ toolchain
