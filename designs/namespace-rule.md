@@ -5,7 +5,7 @@
 | Status | Proposed 4 Dec 2026 |
 | Level | Brief: a convention change in a publisher (B2), reverts cleanly |
 | Owner | Tommy |
-| Changes | [`cpp:naming`](../plugins/cpp/skills/conventions/naming/SKILL.md), Namespaces section, already in place since [tjentic/cpp-standards#10](https://github.com/tjentic/cpp-standards/pull/10) |
+| Changes | [`cpp:naming`](../plugins/cpp/skills/conventions/naming/SKILL.md), Namespaces section, already in place since [tommystandards/cpp-standards#10](https://github.com/tommystandards/cpp-standards/pull/10) |
 
 ### In 30 seconds
 

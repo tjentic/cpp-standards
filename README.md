@@ -31,7 +31,7 @@ flowchart TB
 
 | # | What moves |
 | --- | --- |
-| 1 | The maintainer writes each convention in full in one skill, as [`template:writing`](https://github.com/tjentic/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says |
+| 1 | The maintainer writes each convention in full in one skill, as [`template:writing`](https://github.com/tommystandards/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says |
 | 2 | Both manifests list the skill folder, so both clients find every skill |
 | 3 | The marketplace pins the commit a client installs. `cpp` isn't listed there yet |
 | 4 | The agent lists each skill by its description and reads the one for the subject at hand |
@@ -58,18 +58,18 @@ The toolchain is g++ (GCC), CMake and gdb. Windows toolchains and APIs are not c
 
 ### Load the conventions in an agent session
 
-Every tjentic plugin is installed from one marketplace, `tjentic/marketplace`, as `<name>@tjentic`, at the commit it pins. This repository publishes no marketplace of its own, and the `cpp` entry in the marketplace's [`plugins.toml`](https://github.com/tjentic/marketplace/blob/main/plugins.toml) is still to be added. Until then, `cpp@tjentic` doesn't resolve.
+Every tjentic plugin is installed from one marketplace, `tommystandards/marketplace`, as `<name>@tjentic`, at the commit it pins. This repository publishes no marketplace of its own, and the `cpp` entry in the marketplace's [`plugins.toml`](https://github.com/tommystandards/marketplace/blob/main/plugins.toml) is still to be added. Until then, `cpp@tjentic` doesn't resolve.
 
 Once it is listed, register the marketplace and install `cpp` in the intended checkout.
 
-- **Claude Code.** Run `claude plugin marketplace add tjentic/marketplace`, then `claude plugin install cpp@tjentic --scope local`.
-- **Codex.** Run `codex plugin marketplace add tjentic/marketplace`, then `codex plugin add cpp@tjentic`.
+- **Claude Code.** Run `claude plugin marketplace add tommystandards/marketplace`, then `claude plugin install cpp@tjentic --scope local`.
+- **Codex.** Run `codex plugin marketplace add tommystandards/marketplace`, then `codex plugin add cpp@tjentic`.
 
-This plugin ships no hooks. For a pull request or working change, use [the shared `dev:review` skill](https://github.com/tjentic/dev-standards) to review the whole change against its adopted standards.
+This plugin ships no hooks. For a pull request or working change, use [the shared `dev:review` skill](https://github.com/tommystandards/dev-standards) to review the whole change against its adopted standards.
 
 ## Layout
 
-The one plugin, `cpp`, lives at `plugins/cpp/` and keeps its skills in `skills/conventions/<name>/SKILL.md`. Both manifests, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, list that folder. [plugin-template](https://github.com/tjentic/plugin-template#how-a-publisher-is-laid-out) documents the structure and checks it in CI.
+The one plugin, `cpp`, lives at `plugins/cpp/` and keeps its skills in `skills/conventions/<name>/SKILL.md`. Both manifests, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, list that folder. [plugin-template](https://github.com/tommystandards/plugin-template#how-a-publisher-is-laid-out) documents the structure and checks it in CI.
 
 ## Contributing
 
