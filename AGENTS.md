@@ -2,17 +2,17 @@
 
 Read [README.md](README.md). Write each convention in full in the skill that
 applies it, `plugins/cpp/skills/conventions/<name>/SKILL.md`, opening with `Owns …`
-and ending with a `Check` section. Write each rule as [template:writing](https://github.com/tjentic/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says. A
+and ending with a `Check` section. Write each rule as [template:writing](https://github.com/tommystandards/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says. A
 procedure that needs judgement goes in `skills/tasks/<name>/` beside it. The `cpp`
 plugin lives under `plugins/`, and both of its manifests list its skill folders.
 Use the shared `dev:adopting-conventions` task for changes to a shared rule.
 
 A deterministic step, such as a project generator, is a script in `src/`, not a
-skill. Follow the [documentation conventions](https://github.com/tjentic/documentation-standards)
+skill. Follow the [documentation conventions](https://github.com/tommystandards/documentation-standards)
 when writing prose.
 
 There is no build. CI runs the
-[plugin-template check](https://github.com/tjentic/plugin-template) on every plugin.
+[plugin-template check](https://github.com/tommystandards/plugin-template) on every plugin.
 To run it locally, check out plugin-template at the commit pinned in
 [`.github/workflows/skills.yml`](.github/workflows/skills.yml), then from that
 checkout:
